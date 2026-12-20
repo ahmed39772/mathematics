@@ -1,0 +1,1203 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>الاختبار الشامل في الجبر — الصف الثالث الإعدادي | MR / Ahmed Hamada</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Cairo', system-ui, -apple-system, 'Segoe UI', Tahoma, Arial, sans-serif;
+            background: linear-gradient(135deg, #ecfdf5 0%, #f1f5f9 50%, #f0fdfa 100%);
+            min-height: 100vh;
+            color: #1e293b;
+        }
+
+        /* تنسيق الكسور والأسس بشكل رياضي أنيق بدون مكتبات خارجية */
+        .math-expr {
+            display: inline-flex;
+            align-items: center;
+            direction: ltr;
+            unicode-bidi: isolate;
+            font-family: 'Cambria Math', 'Times New Roman', Georgia, serif;
+            font-size: 1.15em;
+            font-weight: 700;
+            color: #0f172a;
+            gap: 0.22rem;
+            vertical-align: middle;
+            margin: 0 0.15rem;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .frac {
+            display: inline-flex;
+            flex-direction: column;
+            align-items: center;
+            vertical-align: middle;
+            padding: 0 0.22rem;
+            line-height: 1.18;
+        }
+
+        .frac > .num {
+            border-bottom: 1.9px solid currentColor;
+            padding: 0 0.32rem 0.12rem;
+            width: 100%;
+            text-align: center;
+        }
+
+        .frac > .den {
+            padding: 0.12rem 0.32rem 0;
+            width: 100%;
+            text-align: center;
+        }
+
+        .math-inline {
+            direction: ltr;
+            unicode-bidi: isolate;
+            display: inline-block;
+            font-family: 'Cambria Math', 'Times New Roman', Georgia, serif;
+            font-weight: 700;
+            padding: 0 0.15rem;
+        }
+
+        .math-op {
+            padding: 0 0.16rem;
+            font-weight: 700;
+        }
+
+        @keyframes fadeSlide {
+            from { opacity: 0; transform: translateY(12px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-card {
+            animation: fadeSlide 0.3s ease-out forwards;
+        }
+
+        .option-btn {
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .option-btn:not(:disabled):hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 18px -6px rgba(4, 120, 87, 0.22);
+            border-color: #059669;
+        }
+
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: #e2e8f0; }
+        ::-webkit-scrollbar-thumb { background: #64748b; border-radius: 999px; }
+    </style>
+</head>
+<body class="flex flex-col min-h-screen">
+
+    <!-- الشريط العلوي -->
+    <header class="bg-gradient-to-l from-emerald-950 via-emerald-800 to-teal-900 text-white shadow-lg sticky top-0 z-30">
+        <div class="max-w-5xl mx-auto px-4 py-3 sm:py-4 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="w-11 h-11 rounded-2xl bg-white/15 flex items-center justify-center border border-white/25 font-extrabold text-lg shadow-inner">
+                    f(x)
+                </div>
+                <div>
+                    <h1 class="text-base sm:text-xl font-extrabold leading-tight">
+                        الاختبار الشامل في الجبر — الصف الثالث الإعدادي
+                    </h1>
+                    <p class="text-xs sm:text-sm text-emerald-100 font-medium">
+                        إعداد: <span class="font-bold text-white">MR / Ahmed Hamada</span>
+                    </p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2">
+                <div id="header-score" class="hidden sm:flex items-center gap-1.5 bg-white/15 px-3 py-1.5 rounded-xl border border-white/20 text-xs sm:text-sm font-bold">
+                    <span>الدرجة:</span>
+                    <span id="live-score" class="text-emerald-300">0</span>
+                    <span>/</span>
+                    <span id="live-total">0</span>
+                </div>
+                <button id="shuffle-btn" onclick="toggleShuffle()" class="hidden items-center gap-1.5 bg-white/15 hover:bg-white/25 active:scale-95 transition px-3 py-1.5 rounded-xl border border-white/20 text-xs sm:text-sm font-bold">
+                    <span>🔀</span>
+                    <span id="shuffle-text">خلط الأسئلة</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- المحتوى الرئيسي -->
+    <main class="flex-1 w-full max-w-5xl mx-auto px-3 sm:px-6 py-5 sm:py-8">
+
+        <!-- شاشة بوابة الدخول -->
+        <section id="entry-screen" class="animate-card bg-white rounded-3xl shadow-xl border border-slate-200 overflow-hidden max-w-2xl mx-auto">
+            <div class="bg-gradient-to-b from-emerald-800 to-teal-700 px-6 py-8 text-white text-center">
+                <span class="inline-block px-4 py-1 rounded-full bg-white/20 text-xs sm:text-sm font-bold mb-3">
+                    نظام المحاولة الواحدة 🔒
+                </span>
+                <h2 class="text-2xl sm:text-3xl font-extrabold mb-2">
+                    الاختبار الشامل في الجبر
+                </h2>
+                <p class="text-emerald-100 text-sm sm:text-base max-w-xl mx-auto">
+                    الدالة التربيعية + أصفار ومجال الدالة الكسرية + العمليات على الكسور الجبرية
+                </p>
+                <div id="demo-badge" class="hidden mt-4 inline-flex items-center gap-1.5 bg-amber-400/25 border border-amber-300/60 text-amber-100 text-xs font-bold px-3.5 py-1.5 rounded-full">
+                    <span>⚠️</span>
+                    <span>وضع التجربة — أضف رابط Google Sheets للتفعيل الرسمي</span>
+                </div>
+            </div>
+
+            <div class="p-6 sm:p-8 space-y-5">
+                <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 text-center text-xs font-bold">
+                    <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-2.5 text-emerald-900">1. الدالة التربيعية (7)</div>
+                    <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-slate-800">2. أكمل التربيعية (5)</div>
+                    <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-2.5 text-emerald-900">3. الأصفار والمجال (10)</div>
+                    <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-slate-800">4. اختيارات الأصفار (6)</div>
+                    <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-2.5 text-emerald-900 col-span-2 sm:col-span-2">5. المجال المشترك والعمليات على الكسور (12)</div>
+                </div>
+
+                <div class="space-y-4">
+                    <div>
+                        <label for="student-name" class="block text-sm font-bold text-slate-700 mb-1.5">الاسم ثلاثي <span class="text-rose-500">*</span></label>
+                        <input type="text" id="student-name" placeholder="مثال: أحمد محمد علي"
+                            class="w-full px-4 py-3 rounded-2xl border-2 border-slate-200 focus:border-emerald-600 focus:ring-2 focus:ring-emerald-100 outline-none font-bold text-slate-800 transition">
+                    </div>
+
+                    <div>
+                        <label for="student-code" class="block text-sm font-bold text-slate-700 mb-1.5">كود الطالب <span class="text-rose-500">*</span></label>
+                        <input type="text" id="student-code" dir="ltr" placeholder="مثال: STU-101"
+                            class="w-full px-4 py-3 rounded-2xl border-2 border-slate-200 focus:border-emerald-600 focus:ring-2 focus:ring-emerald-100 outline-none font-bold text-slate-800 text-center tracking-wider uppercase transition">
+                    </div>
+
+                    <label class="flex items-center gap-2.5 bg-slate-50 border border-slate-200 rounded-2xl px-4 py-3 cursor-pointer">
+                        <input type="checkbox" id="shuffle-start-chk" class="w-4 h-4 accent-emerald-600 rounded">
+                        <span class="text-sm font-bold text-slate-700">خلط ترتيب الأسئلة تلقائياً عند البدء</span>
+                    </label>
+                </div>
+
+                <div id="entry-error" class="hidden rounded-2xl bg-rose-50 border-2 border-rose-300 text-rose-800 p-3.5 text-sm font-bold text-center"></div>
+
+                <button id="start-btn" onclick="handleStartQuiz()" class="w-full py-3.5 rounded-2xl bg-emerald-700 hover:bg-emerald-800 active:scale-[0.99] disabled:opacity-60 text-white font-extrabold text-base shadow-lg shadow-emerald-700/25 transition flex items-center justify-center gap-2">
+                    <span id="start-btn-text">ابدأ الاختبار (<span id="entry-total-count">40</span> سؤالاً)</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- شاشة الاختبار -->
+        <section id="quiz-screen" class="hidden space-y-5">
+
+            <!-- شريط التقدم ومعلومات الطالب -->
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 space-y-2.5">
+                <div class="flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm font-bold text-slate-600">
+                    <span class="flex items-center gap-2">
+                        <span class="bg-emerald-100 text-emerald-800 px-2.5 py-0.5 rounded-lg" id="student-display-badge"></span>
+                        <span>السؤال <span id="q-current-num" class="text-emerald-700">1</span> من <span id="q-total-num">40</span></span>
+                    </span>
+                    <span class="flex items-center gap-2">
+                        <span class="text-emerald-700">صحيح: <span id="stat-correct">0</span></span>
+                        <span class="text-slate-300">|</span>
+                        <span class="text-rose-600">خطأ: <span id="stat-wrong">0</span></span>
+                    </span>
+                </div>
+                <div class="w-full h-3 bg-slate-100 rounded-full overflow-hidden">
+                    <div id="progress-bar" class="h-full bg-gradient-to-l from-emerald-600 to-teal-500 rounded-full transition-all duration-500" style="width: 0%;"></div>
+                </div>
+            </div>
+
+            <!-- لوحة التنقل السريعة -->
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-3.5">
+                <div class="text-xs font-bold text-slate-500 mb-2.5 flex flex-wrap items-center justify-between gap-2">
+                    <span id="nav-title">لوحة التنقل السريع:</span>
+                    <span class="flex items-center gap-2 text-[11px]">
+                        <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span> صحيح</span>
+                        <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span> خطأ</span>
+                        <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-slate-200"></span> لم يُجب</span>
+                    </span>
+                </div>
+                <div id="navigator-grid" class="grid gap-1.5" style="grid-template-columns: repeat(auto-fill, minmax(34px, 1fr));"></div>
+            </div>
+
+            <!-- بطاقة السؤال -->
+            <div id="question-card" class="bg-white rounded-3xl shadow-lg border border-slate-200 overflow-hidden animate-card">
+                <div class="bg-gradient-to-l from-emerald-900 to-teal-800 text-white px-5 py-3 flex flex-wrap items-center justify-between gap-2">
+                    <span id="q-section-tag" class="text-xs sm:text-sm font-bold bg-white/15 px-3 py-1 rounded-full border border-white/20">
+                        القسم
+                    </span>
+                    <span id="q-status-badge" class="text-xs font-bold text-emerald-200">اختر الإجابة الصحيحة</span>
+                </div>
+
+                <div class="p-5 sm:p-8 space-y-5">
+                    <div id="q-text" class="text-lg sm:text-xl font-bold text-slate-800 leading-relaxed"></div>
+                    <div id="q-math-box" class="bg-emerald-50/70 border-2 border-emerald-200 rounded-2xl p-4 text-center overflow-x-auto"></div>
+                    <div id="q-extra-box" class="hidden"></div>
+                    <div id="options-container" class="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4"></div>
+
+                    <!-- صندوق الشرح -->
+                    <div id="explanation-box" class="hidden rounded-2xl p-4 sm:p-5 border-2">
+                        <div class="flex items-start gap-3">
+                            <div id="exp-icon" class="w-9 h-9 rounded-xl flex items-center justify-center text-lg font-bold shrink-0"></div>
+                            <div class="space-y-1 flex-1">
+                                <h4 id="exp-title" class="font-extrabold text-base sm:text-lg"></h4>
+                                <p id="exp-text" class="text-sm sm:text-base leading-relaxed text-slate-700 font-medium"></p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- أزرار التحكم -->
+                    <div class="flex flex-wrap items-center justify-between pt-4 border-t border-slate-100 gap-3">
+                        <button id="prev-btn" onclick="prevQuestion()" class="px-5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 disabled:opacity-40 disabled:cursor-not-allowed text-slate-700 font-bold text-sm sm:text-base transition">
+                            → السابق
+                        </button>
+
+                        <button onclick="finishQuiz()" class="px-5 py-2.5 rounded-xl bg-teal-700 hover:bg-teal-800 active:scale-95 text-white font-bold text-sm shadow-sm transition">
+                            تسليم الاختبار ✓
+                        </button>
+
+                        <button id="next-btn" onclick="nextQuestion()" class="px-6 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 active:scale-95 text-white font-bold text-sm sm:text-base shadow-md transition">
+                            التالي ←
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- شاشة النتائج النهائية -->
+        <section id="results-screen" class="hidden animate-card space-y-6">
+            <div class="bg-white rounded-3xl shadow-xl border border-slate-200 overflow-hidden text-center">
+                <div class="bg-gradient-to-b from-emerald-800 to-teal-900 px-6 py-8 text-white">
+                    <div id="result-emoji" class="text-5xl mb-3">🏆</div>
+                    <h2 id="result-title" class="text-2xl sm:text-3xl font-extrabold mb-1">تم تسليم الاختبار!</h2>
+                    <p id="result-student-line" class="text-emerald-200 text-sm font-bold mb-1"></p>
+                    <p id="result-subtitle" class="text-emerald-100 text-sm sm:text-base font-medium"></p>
+                </div>
+
+                <div class="p-6 sm:p-8 space-y-6">
+                    <!-- حالة الإرسال لـ Google Sheets -->
+                    <div id="submit-status-box" class="rounded-2xl p-4 border-2 text-sm font-bold flex flex-col sm:flex-row items-center justify-center gap-3 bg-slate-50 border-slate-200 text-slate-700">
+                        <span id="submit-status-text">جاري إرسال إجاباتك للأستاذ...</span>
+                        <button id="retry-submit-btn" onclick="sendResultsToSheet()" class="hidden px-4 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold transition">
+                            إعادة المحاولة
+                        </button>
+                    </div>
+
+                    <div class="flex flex-col sm:flex-row items-center justify-center gap-6">
+                        <div class="w-36 h-36 rounded-full border-8 border-emerald-600 bg-emerald-50 flex flex-col items-center justify-center shadow-inner">
+                            <span id="final-percent" class="text-3xl font-extrabold text-emerald-800">0%</span>
+                            <span id="final-grade-badge" class="text-xs font-extrabold text-teal-700 mt-1">التقدير</span>
+                        </div>
+
+                        <div class="grid grid-cols-3 gap-3 w-full sm:w-auto">
+                            <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3.5 min-w-[90px]">
+                                <div id="res-total" class="text-2xl font-extrabold text-slate-800">40</div>
+                                <div class="text-xs font-bold text-slate-500">الإجمالي</div>
+                            </div>
+                            <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-3.5 min-w-[90px]">
+                                <div id="res-correct" class="text-2xl font-extrabold text-emerald-700">0</div>
+                                <div class="text-xs font-bold text-emerald-700">صحيحة</div>
+                            </div>
+                            <div class="bg-rose-50 border border-rose-200 rounded-2xl p-3.5 min-w-[90px]">
+                                <div id="res-wrong" class="text-2xl font-extrabold text-rose-600">0</div>
+                                <div class="text-xs font-bold text-rose-600">خاطئة</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- فلتر المراجعة -->
+                    <div class="flex flex-wrap items-center justify-center gap-2 pt-2">
+                        <button onclick="setReviewFilter('all')" id="flt-all" class="px-4 py-2 rounded-xl bg-slate-800 text-white text-xs sm:text-sm font-bold transition">الكل</button>
+                        <button onclick="setReviewFilter('correct')" id="flt-correct" class="px-4 py-2 rounded-xl bg-emerald-100 text-emerald-800 hover:bg-emerald-200 text-xs sm:text-sm font-bold transition">الصحيحة فقط</button>
+                        <button onclick="setReviewFilter('wrong')" id="flt-wrong" class="px-4 py-2 rounded-xl bg-rose-100 text-rose-800 hover:bg-rose-200 text-xs sm:text-sm font-bold transition">الخاطئة فقط</button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="review-section" class="space-y-4">
+                <h3 class="text-lg font-extrabold text-slate-800 px-1">مراجعة الأسئلة والحلول النموذجية:</h3>
+                <div id="review-list" class="space-y-4"></div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- التذييل -->
+    <footer class="bg-slate-900 text-slate-200 py-5 mt-8 border-t-4 border-emerald-700">
+        <div class="max-w-5xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-3 text-center sm:text-right">
+            <div class="font-bold text-sm sm:text-base">
+                إعداد: <span class="text-emerald-400 font-extrabold">MR / Ahmed Hamada</span>
+            </div>
+            <div class="flex items-center justify-center text-xs sm:text-sm font-bold text-slate-300" dir="ltr">
+                <span class="bg-slate-800 border border-slate-700 px-3.5 py-1 rounded-full">📞 01555861167</span>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // =========================================================================
+        // إعدادات الربط مع Google Sheets (نظام المحاولة الواحدة والإرسال التلقائي)
+        // =========================================================================
+        const https://script.google.com/macros/s/AKfycbwV97yF3oSPAcupBSV50YbgoA7r0VQGMqpIF06heEupmOc4lCi3eXMo0qAFgmRyvXiY/exec = ""; // ضع رابط Web App الذي ينتهي بـ /exec هنا
+        const QUIZ_ID = "math-3prep-merged-v1";
+        const QUIZ_TITLE = "الاختبار الشامل — الدالة التربيعية والكسور الجبرية";
+
+        // دوال مساعدة لتنسيق الكسور والأسس
+        const frac = (num, den) => `<span class="frac"><span class="num">${num}</span><span class="den">${den}</span></span>`;
+        const math = (c) => `<span class="math-expr">${c}</span>`;
+        const mi = (c) => `<span class="math-inline">${c}</span>`;
+
+        // رسم بياني SVG للسؤال 24
+        const svgGraphQ24 = `
+            <div class="bg-white border border-slate-200 rounded-2xl p-3 flex flex-col items-center gap-2">
+                <p class="text-xs sm:text-sm font-bold text-emerald-900 bg-emerald-50 border border-emerald-200 px-3 py-1 rounded-xl text-center">
+                    من الرسم البياني المقابل: أصفار الدالة هي نقاط تقاطع المنحنى مع محور x عند (−2 ، −1 ، 1).
+                </p>
+                <svg viewBox="0 0 320 190" class="w-full max-w-xs h-auto border border-slate-200 rounded-xl bg-slate-50" xmlns="http://www.w3.org/2000/svg">
+                    <defs>
+                        <pattern id="grid" width="30" height="30" patternUnits="userSpaceOnUse">
+                            <path d="M 30 0 L 0 0 0 30" fill="none" stroke="#cbd5e1" stroke-width="0.8"/>
+                        </pattern>
+                    </defs>
+                    <rect width="320" height="190" fill="url(#grid)" />
+                    <line x1="10" y1="95" x2="310" y2="95" stroke="#334155" stroke-width="1.8" />
+                    <line x1="180" y1="10" x2="180" y2="180" stroke="#334155" stroke-width="1.8" />
+                    <text x="303" y="88" font-size="11" font-weight="bold" fill="#334155">x</text>
+                    <text x="186" y="18" font-size="11" font-weight="bold" fill="#334155">y</text>
+                    <text x="112" y="112" font-size="10" font-weight="bold" fill="#0f172a">−2</text>
+                    <text x="142" y="112" font-size="10" font-weight="bold" fill="#0f172a">−1</text>
+                    <text x="207" y="112" font-size="10" font-weight="bold" fill="#0f172a">1</text>
+                    <text x="237" y="112" font-size="10" font-weight="bold" fill="#0f172a">2</text>
+                    <path d="M 102 172 C 112 125, 118 100, 120 95 C 128 74, 138 72, 150 95 C 165 125, 192 145, 210 95 C 222 62, 232 34, 240 16"
+                          fill="none" stroke="#047857" stroke-width="2.7" stroke-linecap="round"/>
+                    <circle cx="120" cy="95" r="4.2" fill="#dc2626" />
+                    <circle cx="150" cy="95" r="4.2" fill="#dc2626" />
+                    <circle cx="210" cy="95" r="4.2" fill="#dc2626" />
+                </svg>
+            </div>
+        `;
+
+        // بنك الأسئلة الكامل (40 سؤالاً موزعة على 5 أقسام)
+        const originalQuestions = [
+            // --- القسم 1: الدالة التربيعية (7 أسئلة) ---
+            {
+                id: 1, section: "القسم 1: الدالة التربيعية",
+                text: "للدالة التالية: ما هي نقطة رأس المنحنى ومعادلة محور التماثل؟",
+                mathHtml: math(`f(x) = 2(x − 3)<sup>2</sup> + 1`),
+                options: [`${mi('(3, 1)')} و ${mi('x = 3')}`, `${mi('(−3, 1)')} و ${mi('x = −3')}`, `${mi('(1, 3)')} و ${mi('x = 1')}`, `${mi('(3, −1)')} و ${mi('x = 3')}`],
+                plainOptions: ["(3, 1) و x = 3", "(-3, 1) و x = -3", "(1, 3) و x = 1", "(3, -1) و x = 3"],
+                correct: 0,
+                explanation: `بالمقارنة بالصورة القياسية ${mi('a(x − h)² + k')} نجد ${mi('h = 3')} و ${mi('k = 1')}. إذن رأس المنحنى ${mi('(3, 1)')} ومعادلة محور التماثل ${mi('x = 3')}.`
+            },
+            {
+                id: 2, section: "القسم 1: الدالة التربيعية",
+                text: "للدالة التالية: ما هي القيمة العظمى أو الصغرى ومقطع y؟",
+                mathHtml: math(`f(x) = 2(x − 3)<sup>2</sup> + 1`),
+                options: [`صغرى = ${mi('1')} ومقطع y = ${mi('19')}`, `عظمى = ${mi('1')} ومقطع y = ${mi('19')}`, `صغرى = ${mi('1')} ومقطع y = ${mi('1')}`, `صغرى = ${mi('3')} ومقطع y = ${mi('19')}`],
+                plainOptions: ["صغرى = 1 ومقطع y = 19", "عظمى = 1 ومقطع y = 19", "صغرى = 1 ومقطع y = 1", "صغرى = 3 ومقطع y = 19"],
+                correct: 0,
+                explanation: `بما أن ${mi('a = 2 > 0')} فالدالة لها قيمة صغرى عند ${mi('k = 1')}. ومقطع y هو ${mi('f(0) = 2(−3)² + 1 = 18 + 1 = 19')}.`
+            },
+            {
+                id: 3, section: "القسم 1: الدالة التربيعية",
+                text: "للدالة التالية: ما هي نقطة رأس المنحنى ومقطع y؟",
+                mathHtml: math(`f(x) = (x − 1)<sup>2</sup>`),
+                options: [`${mi('(1, 0)')} ومقطع y = ${mi('1')}`, `${mi('(−1, 0)')} ومقطع y = ${mi('1')}`, `${mi('(0, 1)')} ومقطع y = ${mi('−1')}`, `${mi('(1, 0)')} ومقطع y = ${mi('0')}`],
+                plainOptions: ["(1, 0) ومقطع y = 1", "(-1, 0) ومقطع y = 1", "(0, 1) ومقطع y = -1", "(1, 0) ومقطع y = 0"],
+                correct: 0,
+                explanation: `نجد ${mi('h = 1, k = 0')} إذن الرأس ${mi('(1, 0)')}. ومقطع y هو ${mi('f(0) = (0 − 1)² = 1')}.`
+            },
+            {
+                id: 4, section: "القسم 1: الدالة التربيعية",
+                text: "للدالة التالية: ما هي القيمة الصغرى ومعادلة محور التماثل؟",
+                mathHtml: math(`f(x) = x<sup>2</sup> − 3`),
+                options: [`صغرى = ${mi('−3')} و ${mi('x = 0')}`, `عظمى = ${mi('−3')} و ${mi('x = 0')}`, `صغرى = ${mi('0')} و ${mi('x = −3')}`, `صغرى = ${mi('3')} و ${mi('x = 0')}`],
+                plainOptions: ["صغرى = -3 و x = 0", "عظمى = -3 و x = 0", "صغرى = 0 و x = -3", "صغرى = 3 و x = 0"],
+                correct: 0,
+                explanation: `رأس المنحنى ${mi('(0, −3)')} ومعامل ${mi('x²')} موجب، إذن القيمة صغرى = ${mi('−3')} ومحور التماثل ${mi('x = 0')}.`
+            },
+            {
+                id: 5, section: "القسم 1: الدالة التربيعية",
+                text: "للدالة التالية: ما هي نقطة رأس المنحنى ومقطع y؟",
+                mathHtml: math(`f(x) = 2 + (x − 5)<sup>2</sup>`),
+                options: [`${mi('(5, 2)')} ومقطع y = ${mi('27')}`, `${mi('(−5, 2)')} ومقطع y = ${mi('27')}`, `${mi('(5, 2)')} ومقطع y = ${mi('2')}`, `${mi('(2, 5)')} ومقطع y = ${mi('25')}`],
+                plainOptions: ["(5, 2) ومقطع y = 27", "(-5, 2) ومقطع y = 27", "(5, 2) ومقطع y = 2", "(2, 5) ومقطع y = 25"],
+                correct: 0,
+                explanation: `بإعادة الترتيب ${mi('f(x) = (x − 5)² + 2')}، إذن الرأس ${mi('(5, 2)')}، ومقطع y هو ${mi('f(0) = 2 + (−5)² = 27')}.`
+            },
+            {
+                id: 6, section: "القسم 1: الدالة التربيعية",
+                text: "معادلة محور التماثل للدالة التالية هي:",
+                mathHtml: math(`f(x) = 2x<sup>2</sup> − 8x + 7`),
+                options: [mi('x = 2'), mi('x = −2'), mi('x = 4'), mi('x = −4')],
+                plainOptions: ["x = 2", "x = -2", "x = 4", "x = -4"],
+                correct: 0,
+                explanation: `${math(`x = ${frac('−b', '2a')} = ${frac('−(−8)', '2 × 2')} = ${frac('8', '4')} = 2`)}.`
+            },
+            {
+                id: 7, section: "القسم 1: الدالة التربيعية",
+                text: `إذا كانت النقطتان ${mi('(1, 9)')} و ${mi('(−2, 7)')}، فأيهما تقع على منحنى الدالة؟`,
+                mathHtml: math(`f(x) = x<sup>2</sup> + 2x + 7`),
+                options: [`النقطة ${mi('(−2, 7)')} فقط`, `النقطة ${mi('(1, 9)')} فقط`, `كلتا النقطتين تقعان على المنحنى`, `لا توجد نقطة منهما تقع على المنحنى`],
+                plainOptions: ["النقطة (-2, 7) فقط", "النقطة (1, 9) فقط", "كلتا النقطتين تقعان", "لا توجد نقطة منهما"],
+                correct: 0,
+                explanation: `${mi('f(1) = 1 + 2 + 7 = 10 ≠ 9')} (لا تقع)، بينما ${mi('f(−2) = 4 − 4 + 7 = 7')} (تقع).`
+            },
+
+            // --- القسم 2: أكمل في الدالة التربيعية (5 أسئلة) ---
+            {
+                id: 8, section: "القسم 2: أكمل في الدالة التربيعية",
+                text: `إذا كان منحنى الدالة يمر بالنقطة ${mi('(1, 0)')} فإن ${mi('k = ')}`,
+                mathHtml: math(`f(x) = x<sup>2</sup> − k`),
+                options: [mi('1'), mi('−1'), mi('0'), mi('2')],
+                plainOptions: ["1", "-1", "0", "2"],
+                correct: 0,
+                explanation: `بالتعويض بـ ${mi('(1, 0)')}: ${mi('0 = (1)² − k ⇒ k = 1')}.`
+            },
+            {
+                id: 9, section: "القسم 2: أكمل في الدالة التربيعية",
+                text: `إذا كان منحنى الدالة يمر بالنقطة ${mi('(2, k)')} فإن ${mi('k = ')}`,
+                mathHtml: math(`f(x) = x<sup>2</sup> − 2x + 3`),
+                options: [mi('3'), mi('−3'), mi('7'), mi('1')],
+                plainOptions: ["3", "-3", "7", "1"],
+                correct: 0,
+                explanation: `بالتعويض بـ ${mi('x = 2')}: ${mi('k = 4 − 4 + 3 = 3')}.`
+            },
+            {
+                id: 10, section: "القسم 2: أكمل في الدالة التربيعية",
+                text: `إذا كان ${mi('−2')} هو إحداثي ${mi('x')} لنقطة رأس المنحنى للدالة فإن ${mi('a = ')}`,
+                mathHtml: math(`f(x) = ax<sup>2</sup> + 12x + 7`),
+                options: [mi('3'), mi('−3'), mi('6'), mi('−6')],
+                plainOptions: ["3", "-3", "6", "-6"],
+                correct: 0,
+                explanation: `${math(`${frac('−12', '2a')} = −2`)} ← ${mi('−4a = −12 ⇒ a = 3')}.`
+            },
+            {
+                id: 11, section: "القسم 2: أكمل في الدالة التربيعية",
+                text: `إذا كان ${mi('x = 3')} هو معادلة محور التماثل لمنحنى الدالة فإن ${mi('b = ')}`,
+                mathHtml: math(`f(x) = x<sup>2</sup> + bx + 7`),
+                options: [mi('−6'), mi('6'), mi('−3'), mi('3')],
+                plainOptions: ["-6", "6", "-3", "3"],
+                correct: 0,
+                explanation: `${math(`${frac('−b', '2')} = 3`)} ← ${mi('−b = 6 ⇒ b = −6')}.`
+            },
+            {
+                id: 12, section: "القسم 2: أكمل في الدالة التربيعية",
+                text: `إذا كانت ${mi('(−1, m)')} تقع على منحنى الدالة فإن ${mi('m = ')}`,
+                mathHtml: math(`f(x) = −(x + 1)<sup>2</sup> + 3`),
+                options: [mi('3'), mi('−3'), mi('2'), mi('4')],
+                plainOptions: ["3", "-3", "2", "4"],
+                correct: 0,
+                explanation: `${mi('m = −(−1 + 1)² + 3 = 0 + 3 = 3')}.`
+            },
+
+            // --- القسم 3: أصفار الدالة ومجال الدالة الكسرية (10 أسئلة) ---
+            {
+                id: 13, section: "القسم 3: أصفار الدالة ومجال الدالة الكسرية",
+                text: "مجموعة أصفار الدالة التالية هي:",
+                mathHtml: math(`f(x) = x<sup>2</sup> − 4`),
+                options: [mi('{−2, 2}'), mi('{2}'), mi('{4}'), mi('∅')],
+                plainOptions: ["{-2, 2}", "{2}", "{4}", "∅"],
+                correct: 0,
+                explanation: `${mi('x² − 4 = 0 ⇒ (x − 2)(x + 2) = 0 ⇒ x = −2')} أو ${mi('x = 2')}.`
+            },
+            {
+                id: 14, section: "القسم 3: أصفار الدالة ومجال الدالة الكسرية",
+                text: "مجموعة أصفار الدالة التالية هي:",
+                mathHtml: math(`f(x) = −3x`),
+                options: [mi('{0}'), mi('{−3}'), mi('{3}'), mi('∅')],
+                plainOptions: ["{0}", "{-3}", "{3}", "∅"],
+                correct: 0,
+                explanation: `${mi('−3x = 0')} وبالقسمة على ${mi('−3')} نجد ${mi('x = 0')}.`
+            },
+            {
+                id: 15, section: "القسم 3: أصفار الدالة ومجال الدالة الكسرية",
+                text: "مجموعة أصفار الدالة التالية هي:",
+                mathHtml: math(`f(x) = 3`),
+                options: [mi('∅'), mi('{3}'), mi('{0}'), mi('ℝ')],
+                plainOptions: ["∅", "{3}", "{0}", "R"],
+                correct: 0,
+                explanation: `الدالة الثابتة لا تساوي الصفر أبداً، إذن مجموعة أصفارها ${mi('∅')}.`
+            },
+            {
+                id: 16, section: "القسم 3: أصفار الدالة ومجال الدالة الكسرية",
+                text: "مجموعة أصفار الدالة التالية هي:",
+                mathHtml: math(`f(x) = x(x<sup>2</sup> − 2x + 1)`),
+                options: [mi('{0, 1}'), mi('{1}'), mi('{0, −1}'), mi('{0, 1, −1}')],
+                plainOptions: ["{0, 1}", "{1}", "{0, -1}", "{0, 1, -1}"],
+                correct: 0,
+                explanation: `${mi('x(x − 1)² = 0 ⇒ x = 0')} أو ${mi('x = 1')}.`
+            },
+            {
+                id: 17, section: "القسم 3: أصفار الدالة ومجال الدالة الكسرية",
+                text: "مجال الدالة الكسرية التالية هو:",
+                mathHtml: math(`f(x) = ${frac('x − 5', 'x<sup>2</sup> + 4')}`),
+                options: [mi('ℝ'), mi('ℝ − {−2, 2}'), mi('ℝ − {5}'), mi('ℝ − {4}')],
+                plainOptions: ["R", "R - {-2, 2}", "R - {5}", "R - {4}"],
+                correct: 0,
+                explanation: `المقام ${mi('x² + 4')} ليس له أصفار حقيقية في ${mi('ℝ')}، إذن المجال هو ${mi('ℝ')}.`
+            },
+            {
+                id: 18, section: "القسم 3: أصفار الدالة ومجال الدالة الكسرية",
+                text: "مجال الدالة الكسرية التالية هو:",
+                mathHtml: math(`f(x) = ${frac('x − 2', '3x')}`),
+                options: [mi('ℝ − {0}'), mi('ℝ − {2}'), mi('ℝ − {0, 3}'), mi('ℝ − {3}')],
+                plainOptions: ["R - {0}", "R - {2}", "R - {0, 3}", "R - {3}"],
+                correct: 0,
+                explanation: `نضع المقام = صفر: ${mi('3x = 0 ⇒ x = 0')}. إذن المجال ${mi('ℝ − {0}')}.`
+            },
+            {
+                id: 19, section: "القسم 3: أصفار الدالة ومجال الدالة الكسرية",
+                text: "مجال الدالة الكسرية التالية هو:",
+                mathHtml: math(`f(x) = ${frac('x<sup>2</sup> − x − 2', 'x<sup>2</sup> + 2x')}`),
+                options: [mi('ℝ − {0, −2}'), mi('ℝ − {0, 2}'), mi('ℝ − {2, −1}'), mi('ℝ − {−2}')],
+                plainOptions: ["R - {0, -2}", "R - {0, 2}", "R - {2, -1}", "R - {-2}"],
+                correct: 0,
+                explanation: `${mi('x² + 2x = x(x + 2) = 0 ⇒ x = 0')} أو ${mi('x = −2')}.`
+            },
+            {
+                id: 20, section: "القسم 3: أصفار الدالة ومجال الدالة الكسرية",
+                text: "مجال الدالة الكسرية التالية هو:",
+                mathHtml: math(`f(x) = ${frac('x + 1', 'x<sup>2</sup> + 3x − 28')}`),
+                options: [mi('ℝ − {−7, 4}'), mi('ℝ − {7, −4}'), mi('ℝ − {−1}'), mi('ℝ − {−7, 4, −1}')],
+                plainOptions: ["R - {-7, 4}", "R - {7, -4}", "R - {-1}", "R - {-7, 4, -1}"],
+                correct: 0,
+                explanation: `${mi('x² + 3x − 28 = (x + 7)(x − 4) = 0 ⇒ x = −7')} أو ${mi('x = 4')}.`
+            },
+            {
+                id: 21, section: "القسم 3: أصفار الدالة ومجال الدالة الكسرية",
+                text: `(اختر) إذا كانت ${mi('{−3, 3}')} هي مجموعة أصفار الدالة فإن ${mi('k = ')}`,
+                mathHtml: math(`f(x) = x<sup>2</sup> + k`),
+                options: [mi('9'), mi('−9'), mi('±9'), mi('−27')],
+                plainOptions: ["9", "-9", "±9", "-27"],
+                correct: 1,
+                explanation: `بالتعويض بـ ${mi('x = 3')}: ${mi('9 + k = 0 ⇒ k = −9')}.`
+            },
+            {
+                id: 22, section: "القسم 3: أصفار الدالة ومجال الدالة الكسرية",
+                text: `(اختر) إذا كان ${mi('1')} أحد أصفار الدالة ${mi('p(x)')} فأي مما يلي صحيح؟`,
+                mathHtml: math(`p(x)`),
+                options: [mi('p(1) = 0'), mi('p(0) = −1'), mi('p(−1) = 0'), mi('p(0) = 1')],
+                plainOptions: ["p(1) = 0", "p(0) = -1", "p(-1) = 0", "p(0) = 1"],
+                correct: 0,
+                explanation: `لأن ${mi('1')} صفر للدالة، إذن قيمة الدالة عند ${mi('x = 1')} تساوي صفراً: ${mi('p(1) = 0')}.`
+            },
+
+            // --- القسم 4: أسئلة اختيار من متعدد إضافية على الأصفار والمجال (6 أسئلة) ---
+            {
+                id: 23, section: "القسم 4: اختيارات إضافية على الأصفار والمجال",
+                text: `(اختر) إذا كان ${mi('x + 3')} أحد عوامل المقدار ${mi('p(x)')} فأي مما يلي صحيح؟`,
+                mathHtml: math(`x + 3`),
+                options: [mi('p(3) = 0'), mi('p(0) = −3'), mi('p(−3) = 0'), mi('p(0) = 3')],
+                plainOptions: ["p(3) = 0", "p(0) = -3", "p(-3) = 0", "p(0) = 3"],
+                correct: 2,
+                explanation: `من نظرية العوامل: ${mi('x + 3 = 0 ⇒ x = −3')}، إذن ${mi('p(−3) = 0')}.`
+            },
+            {
+                id: 24, section: "القسم 4: اختيارات إضافية على الأصفار والمجال",
+                text: `(اختر) في الشكل المقابل، الأصفار الحقيقية للدالة ${mi('p')} هي:`,
+                mathHtml: math(`p(x) = 0`),
+                extraHtml: svgGraphQ24,
+                options: [mi('0, 2'), mi('−1, 0, 1'), mi('1, −2, −1'), mi('1, −2, 2')],
+                plainOptions: ["0, 2", "-1, 0, 1", "1, -2, -1", "1, -2, 2"],
+                correct: 2,
+                explanation: `الأصفار الحقيقية هي نقاط تقاطع المنحنى مع محور ${mi('x')} وهي: ${mi('1, −2, −1')}.`
+            },
+            {
+                id: 25, section: "القسم 4: اختيارات إضافية على الأصفار والمجال",
+                text: `(اختر) مجموعة أصفار الدالة التالية هي:`,
+                mathHtml: math(`f(x) = ${frac('x<sup>2</sup> − 2x', 'x<sup>2</sup> + 2x')}`),
+                extraHtml: `<div class="bg-amber-50 border border-amber-300 text-amber-900 text-xs sm:text-sm font-bold rounded-xl p-3 text-center">⚠️ ملاحظة: الخيار المحدد وفق المذكرة {0, 2}، وراجع الشرح لتوضيح الخطأ المطبعي.</div>`,
+                options: [mi('{0}'), mi('{−2}'), mi('{0, 2}'), mi('{0, −2}')],
+                plainOptions: ["{0}", "{-2}", "{0, 2}", "{0, -2}"],
+                correct: 2,
+                explanation: `أصفار البسط ${mi('x(x − 2) = 0')} هي ${mi('{0, 2}')}، وأصفار المقام هي ${mi('{0, −2}')}. ولأن ${mi('x = 0')} يُصفّر المقام أيضاً فالأصفار الرياضية الصحيحة هي ${mi('{2}')} فقط!`
+            },
+            {
+                id: 26, section: "القسم 4: اختيارات إضافية على الأصفار والمجال",
+                text: `(اختر) إذا كان مجموعة أصفار الدالة هو ${mi('{3}')} فإن قيمة ${mi('a = ')}`,
+                mathHtml: math(`f(x) = ${frac('x<sup>2</sup> − x + a', 'x + 2')}`),
+                options: [mi('−2'), mi('−6'), mi('3'), mi('6')],
+                plainOptions: ["-2", "-6", "3", "6"],
+                correct: 1,
+                explanation: `نعوض بـ ${mi('x = 3')} في البسط: ${mi('9 − 3 + a = 0 ⇒ a = −6')}.`
+            },
+            {
+                id: 27, section: "القسم 4: اختيارات إضافية على الأصفار والمجال",
+                text: `(اختر) إذا كانت ${mi('f(2)')} غير معرفة و ${mi('f(5) = 2')} فإن قيمة ${mi('a + b = ')}`,
+                mathHtml: math(`f(x) = ${frac('x + a', 'x − b')}`),
+                options: [mi('3'), mi('6'), mi('7'), mi('9')],
+                plainOptions: ["3", "6", "7", "9"],
+                correct: 0,
+                explanation: `${mi('f(2)')} غير معرفة ⇒ ${mi('b = 2')}. وبالتعويض: ${math(`${frac('5 + a', '5 − 2')} = 2 ⇒ 5 + a = 6 ⇒ a = 1`)}. إذن ${mi('a + b = 3')}.`
+            },
+            {
+                id: 28, section: "القسم 4: اختيارات إضافية على الأصفار والمجال",
+                text: `(اختر) أي من القيم الآتية تجعل الدالة التالية تساوي صفر؟`,
+                mathHtml: math(`f(x) = ${frac('x + 3', 'x − 2')}`),
+                options: [mi('2'), mi('−2'), mi('2, −3'), mi('−3')],
+                plainOptions: ["2", "-2", "2, -3", "-3"],
+                correct: 3,
+                explanation: `نضع البسط = 0: ${mi('x + 3 = 0 ⇒ x = −3')} (وهي لا تصفر المقام).`
+            },
+
+            // --- القسم 5: المجال المشترك وتساوي الدوال والعمليات على الكسور الجبرية (12 سؤالاً) ---
+            {
+                id: 29, section: "القسم 5: المجال المشترك والعمليات على الكسور",
+                text: "المجال المشترك للدالتين الآتيتين هو:",
+                mathHtml: `${math(`f(x) = ${frac('x', 'x(x − 3)')}`)} <span class="mx-3 text-slate-400">،</span> ${math(`g(x) = ${frac('1', 'x − 2')}`)}`,
+                options: [mi('ℝ − {0, 2, 3}'), mi('ℝ − {2, 3}'), mi('ℝ − {0, 3}'), mi('ℝ − {0, −2, −3}')],
+                plainOptions: ["R - {0, 2, 3}", "R - {2, 3}", "R - {0, 3}", "R - {0, -2, -3}"],
+                correct: 0,
+                explanation: `أصفار مقام ${mi('f')} هي ${mi('{0, 3}')} ومقام ${mi('g')} هي ${mi('{2}')}. المجال المشترك = ${mi('ℝ − {0, 2, 3}')}.`
+            },
+            {
+                id: 30, section: "القسم 5: المجال المشترك والعمليات على الكسور",
+                text: "المجال المشترك للدوال الثلاث الآتية هو:",
+                mathHtml: `${math(`f(x) = ${frac('x<sup>2</sup>−4x+3', 'x<sup>2</sup>−x−6')}`)} <span class="mx-2 text-slate-400">،</span> ${math(`g(x) = ${frac('x<sup>2</sup>−9', 'x<sup>2</sup>−5x+6')}`)} <span class="mx-2 text-slate-400">،</span> ${math(`k(x) = ${frac('5x', 'x<sup>2</sup>−3x')}`)}`,
+                options: [mi('ℝ − {0, 2, 3, −2}'), mi('ℝ − {2, 3, −2}'), mi('ℝ − {0, 2, 3}'), mi('ℝ − {3}')],
+                plainOptions: ["R - {0, 2, 3, -2}", "R - {2, 3, -2}", "R - {0, 2, 3}", "R - {3}"],
+                correct: 0,
+                explanation: `اتحاد أصفار المقامات الثلاثة: ${mi('{3, −2} ∪ {3, 2} ∪ {0, 3} = {0, 2, 3, −2}')}.`
+            },
+            {
+                id: 31, section: "القسم 5: المجال المشترك والعمليات على الكسور",
+                text: `إذا كان المجال المشترك هو ${mi('ℝ − {−3}')} فإن ${mi('k = ')}`,
+                mathHtml: `${math(`f(x) = ${frac('−2', 'x + 3')}`)} <span class="mx-3 text-slate-400">،</span> ${math(`g(x) = ${frac('x', 'x − k')}`)}`,
+                options: [mi('−3'), mi('3'), mi('0'), mi('2')],
+                plainOptions: ["-3", "3", "0", "2"],
+                correct: 0,
+                explanation: `لكي يكون صفر المقام الثاني هو ${mi('−3')} يجب أن تكون ${mi('−3 − k = 0 ⇒ k = −3')}.`
+            },
+            {
+                id: 32, section: "القسم 5: المجال المشترك والعمليات على الكسور",
+                text: "بالنسبة للدالتين الآتيتين:",
+                mathHtml: `${math(`f(x) = ${frac('x<sup>2</sup>+x', 'x<sup>2</sup>−3x')}`)} <span class="mx-3 text-slate-400">،</span> ${math(`g(x) = ${frac('x+1', 'x−3')}`)}`,
+                options: [
+                    `لا تتساويان عموماً لاختلاف المجال، وتتساويان على المجال المشترك ${mi('ℝ − {0, 3}')}`,
+                    `متساويتان تماماً على المجال ${mi('ℝ − {3}')}`,
+                    `غير متساويتين في أي مجال`,
+                    `متساويتان تماماً على ${mi('ℝ')}`
+                ],
+                plainOptions: ["لا تتساويان عموماً وتتساويان على R - {0, 3}", "متساويتان على R - {3}", "غير متساويتين", "متساويتان على R"],
+                correct: 0,
+                explanation: `مجال ${mi('f')} هو ${mi('ℝ − {0, 3}')} ومجال ${mi('g')} هو ${mi('ℝ − {3}')}. لاختلاف المجال لا تتساويان عموماً، ولكن تتساويان على المجال المشترك ${mi('ℝ − {0, 3}')}.`
+            },
+            {
+                id: 33, section: "القسم 5: المجال المشترك والعمليات على الكسور",
+                text: "بالنسبة للدالتين الآتيتين:",
+                mathHtml: `${math(`f(x) = ${frac('6x', '6x+12')}`)} <span class="mx-3 text-slate-400">،</span> ${math(`g(x) = ${frac('x<sup>2</sup>+2x', 'x<sup>2</sup>+4x+4')}`)}`,
+                options: [
+                    `نعم، ${mi('f(x) = g(x)')} على المجال المشترك ${mi('ℝ − {−2}')}`,
+                    `لا تتساويان لاختلاف المجال`,
+                    `متساويتان على ${mi('ℝ − {0, −2}')}`,
+                    `غير متساويتين لاختلاف الصورة المبسطة`
+                ],
+                plainOptions: ["نعم، f(x) = g(x) على R - {-2}", "لا تتساويان لاختلاف المجال", "متساويتان على R - {0, -2}", "غير متساويتين"],
+                correct: 0,
+                explanation: `كلاهما يُبسط إلى ${math(`${frac('x', 'x + 2')}`)} ومجال كل منهما ${mi('ℝ − {−2}')}، إذن ${mi('f(x) = g(x)')}.`
+            },
+            {
+                id: 34, section: "القسم 5: المجال المشترك والعمليات على الكسور",
+                text: "أبسط صورة للدالة التالية هي:",
+                mathHtml: math(`f(x) = ${frac('x<sup>2</sup>+6x', 'x<sup>2</sup>+5x')} <span class="math-op">+</span> ${frac('x<sup>2</sup>+2x−8', 'x<sup>2</sup>+3x−10')}`),
+                options: [mi('2'), math(frac('2', 'x + 5')), math(frac('x + 5', '2')), mi('1')],
+                plainOptions: ["2", "2/(x+5)", "(x+5)/2", "1"],
+                correct: 0,
+                explanation: `بعد التحليل والاختصار: ${math(`${frac('x + 6', 'x + 5')} + ${frac('x + 4', 'x + 5')} = ${frac('2x + 10', 'x + 5')} = 2`)}.`
+            },
+            {
+                id: 35, section: "القسم 5: المجال المشترك والعمليات على الكسور",
+                text: "أبسط صورة للدالة التالية هي:",
+                mathHtml: math(`f(x) = ${frac('x<sup>2</sup>+2x+4', 'x<sup>3</sup>−8')} <span class="math-op">+</span> ${frac('x<sup>2</sup>−x−12', 'x<sup>2</sup>+x−6')}`),
+                options: [math(frac('x − 3', 'x − 2')), math(frac('x + 3', 'x − 2')), math(frac('1', 'x − 2')), math(frac('x − 5', 'x − 2'))],
+                plainOptions: ["(x-3)/(x-2)", "(x+3)/(x-2)", "1/(x-2)", "(x-5)/(x-2)"],
+                correct: 0,
+                explanation: `بعد التحليل والاختصار: ${math(`${frac('1', 'x − 2')} + ${frac('x − 4', 'x − 2')} = ${frac('x − 3', 'x − 2')}`)}.`
+            },
+            {
+                id: 36, section: "القسم 5: المجال المشترك والعمليات على الكسور",
+                text: "أبسط صورة للدالة التالية هي:",
+                mathHtml: math(`f(x) = ${frac('x<sup>2</sup>+x+1', 'x')} <span class="math-op">×</span> ${frac('x<sup>2</sup>−x', 'x<sup>3</sup>−1')}`),
+                options: [mi('1'), mi('x'), math(frac('1', 'x − 1')), mi('x − 1')],
+                plainOptions: ["1", "x", "1/(x-1)", "x-1"],
+                correct: 0,
+                explanation: `بالتحليل والاختصار تُحذف جميع العوامل المتشابهة في البسط والمقام ويتبقى ${mi('1')}.`
+            },
+            {
+                id: 37, section: "القسم 5: المجال المشترك والعمليات على الكسور",
+                text: "أبسط صورة للدالة التالية هي:",
+                mathHtml: math(`f(x) = ${frac('x<sup>2</sup>−2x', '2x<sup>2</sup>+x−6')} <span class="math-op">÷</span> ${frac('2x<sup>2</sup>−3x', '4x<sup>2</sup>−9')}`),
+                options: [
+                    math(frac('(x − 2)(2x + 3)', '(x + 2)(2x − 3)')),
+                    math(frac('2x + 3', 'x + 2')),
+                    math(frac('x − 2', 'x + 2')),
+                    math(frac('2x − 3', '2x + 3'))
+                ],
+                plainOptions: ["[(x-2)(2x+3)]/[(x+2)(2x-3)]", "(2x+3)/(x+2)", "(x-2)/(x+2)", "(2x-3)/(2x+3)"],
+                correct: 0,
+                explanation: `نقلب القسمة ضرباً ونحلل: ${math(`${frac('x(x−2)', '(2x−3)(x+2)')} × ${frac('(2x−3)(2x+3)', 'x(2x−3)')} = ${frac('(x−2)(2x+3)', '(x+2)(2x−3)')}`)}.`
+            },
+            {
+                id: 38, section: "القسم 5: المجال المشترك والعمليات على الكسور",
+                text: `إذا كان ${mi('g(x)')} مقلوب ${mi('f(x)')}، فأبسط صورة لـ ${mi('g(x)')} ومجالها هما:`,
+                mathHtml: math(`f(x) = ${frac('x<sup>2</sup>+x−2', 'x<sup>2</sup>−3x−10')}`),
+                options: [
+                    `${math(frac('x − 5', 'x − 1'))} ومجالها ${mi('ℝ − {−2, 1, 5}')}`,
+                    `${math(frac('x − 1', 'x − 5'))} ومجالها ${mi('ℝ − {−2, 5}')}`,
+                    `${math(frac('x − 5', 'x − 1'))} ومجالها ${mi('ℝ − {1, 5}')}`,
+                    `${math(frac('x − 5', 'x + 2'))} ومجالها ${mi('ℝ − {−2, 1, 5}')}`
+                ],
+                plainOptions: ["(x-5)/(x-1) و R - {-2, 1, 5}", "(x-1)/(x-5) و R - {-2, 5}", "(x-5)/(x-1) و R - {1, 5}", "(x-5)/(x+2) و R - {-2, 1, 5}"],
+                correct: 0,
+                explanation: `مجال المقلوب = ${mi('ℝ −')} {أصفار البسط والمقام} = ${mi('ℝ − {−2, 1, 5}')}، وأبسط صورة ${math(`${frac('x − 5', 'x − 1')}`)}.`
+            },
+            {
+                id: 39, section: "القسم 5: المجال المشترك والعمليات على الكسور",
+                text: `للدالة ${mi('g(x)')} السابقة (مقلوب ${mi('f')})، ما قيمة ${mi('g(−2)')}؟`,
+                mathHtml: math(`g(x) = ${frac('x − 5', 'x − 1')}`),
+                options: [`غير معرفة (غير موجودة)`, math(frac('7', '3')), math(frac('−7', '3')), mi('0')],
+                plainOptions: ["غير معرفة", "7/3", "-7/3", "0"],
+                correct: 0,
+                explanation: `لأن ${mi('−2')} لا تنتمي لمجال ${mi('g')} (${mi('ℝ − {−2, 1, 5}')}).`
+            },
+            {
+                id: 40, section: "القسم 5: المجال المشترك والعمليات على الكسور",
+                text: `للدالة ${mi('g(x)')} السابقة، إذا كان ${math(`g(x) = ${frac('1', '2')}`)} فإن قيمة ${mi('x = ')}`,
+                mathHtml: math(`${frac('x − 5', 'x − 1')} = ${frac('1', '2')}`),
+                options: [mi('9'), mi('−9'), mi('11'), mi('3')],
+                plainOptions: ["9", "-9", "11", "3"],
+                correct: 0,
+                explanation: `بالضرب التبادلي: ${mi('2(x − 5) = x − 1 ⇒ 2x − 10 = x − 1 ⇒ x = 9')}.`
+            }
+        ];
+
+        let questions = [];
+        let userAnswers = [];
+        let currentIndex = 0;
+        let isShuffled = false;
+        let studentName = "";
+        let studentCode = "";
+        let currentReviewFilter = "all";
+        let submissionPayload = null;
+
+        document.addEventListener('DOMContentLoaded', () => {
+            document.getElementById('entry-total-count').textContent = originalQuestions.length;
+            if (!SCRIPT_URL.trim()) {
+                document.getElementById('demo-badge').classList.remove('hidden');
+            }
+        });
+
+        function showEntryError(msg) {
+            const box = document.getElementById('entry-error');
+            box.textContent = msg;
+            box.classList.remove('hidden');
+        }
+
+        function hideEntryError() {
+            document.getElementById('entry-error').classList.add('hidden');
+        }
+
+        async function handleStartQuiz() {
+            hideEntryError();
+            const nameVal = document.getElementById('student-name').value.trim();
+            const codeVal = document.getElementById('student-code').value.trim().toUpperCase();
+            const wantShuffle = document.getElementById('shuffle-start-chk').checked;
+
+            if (nameVal.length < 4) {
+                showEntryError("من فضلك أدخل اسمك الثلاثي بشكل صحيح.");
+                return;
+            }
+            if (!codeVal) {
+                showEntryError("من فضلك أدخل كود الطالب المخصص لك.");
+                return;
+            }
+
+            const storageKey = `submitted_${QUIZ_ID}_${codeVal}`;
+            if (localStorage.getItem(storageKey)) {
+                showEntryError("عذراً، لقد قمت بتسليم هذا الاختبار بهذا الكود من قبل ولا يُسمح بأكثر من محاولة واحدة.");
+                return;
+            }
+
+            const startBtn = document.getElementById('start-btn');
+            const startBtnText = document.getElementById('start-btn-text');
+
+            if (SCRIPT_URL.trim()) {
+                startBtn.disabled = true;
+                startBtnText.textContent = "جاري التحقق من كود الطالب...";
+                try {
+                    const url = `${SCRIPT_URL}?action=check&code=${encodeURIComponent(codeVal)}&quizId=${encodeURIComponent(QUIZ_TITLE)}`;
+                    const resp = await fetch(url);
+                    const data = await resp.json();
+                    if (data && data.allowed === false) {
+                        showEntryError(data.message || "عذراً، تم استخدام هذا الكود من قبل في هذا الاختبار.");
+                        startBtn.disabled = false;
+                        startBtnText.textContent = `ابدأ الاختبار (${originalQuestions.length} سؤالاً)`;
+                        return;
+                    }
+                } catch (err) {
+                    console.warn("Check failed, proceeding cautiously:", err);
+                } finally {
+                    startBtn.disabled = false;
+                    startBtnText.textContent = `ابدأ الاختبار (${originalQuestions.length} سؤالاً)`;
+                }
+            }
+
+            studentName = nameVal;
+            studentCode = codeVal;
+            startQuiz(wantShuffle);
+        }
+
+        function shuffleArray(arr) {
+            const copy = [...arr];
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
+
+        function prepareQuestions(shuffle) {
+            isShuffled = shuffle;
+            const list = shuffle ? shuffleArray(originalQuestions) : [...originalQuestions];
+            return list.map(q => {
+                const opts = q.options.map((html, idx) => ({
+                    html,
+                    plain: q.plainOptions[idx],
+                    isCorrect: idx === q.correct
+                }));
+                const finalOpts = shuffle ? shuffleArray(opts) : opts;
+                return {
+                    ...q,
+                    renderedOptions: finalOpts,
+                    correctIndex: finalOpts.findIndex(o => o.isCorrect)
+                };
+            });
+        }
+
+        function toggleShuffle() {
+            startQuiz(!isShuffled);
+        }
+
+        function startQuiz(shuffle = false) {
+            questions = prepareQuestions(shuffle);
+            userAnswers = new Array(questions.length).fill(null);
+            currentIndex = 0;
+
+            document.getElementById('shuffle-text').textContent = isShuffled ? 'الترتيب الأصلي' : 'خلط الأسئلة';
+            document.getElementById('shuffle-btn').classList.remove('hidden');
+            document.getElementById('shuffle-btn').classList.add('flex');
+            document.getElementById('header-score').classList.remove('hidden');
+            document.getElementById('header-score').classList.add('flex');
+            document.getElementById('student-display-badge').textContent = `${studentName} (${studentCode})`;
+
+            document.getElementById('entry-screen').classList.add('hidden');
+            document.getElementById('results-screen').classList.add('hidden');
+            document.getElementById('quiz-screen').classList.remove('hidden');
+
+            document.getElementById('q-total-num').textContent = questions.length;
+            document.getElementById('live-total').textContent = questions.length;
+            document.getElementById('nav-title').textContent = `لوحة التنقل السريع (1 — ${questions.length}):`;
+
+            renderNavigator();
+            renderQuestion();
+            updateStats();
+        }
+
+        function renderNavigator() {
+            const grid = document.getElementById('navigator-grid');
+            grid.innerHTML = '';
+            questions.forEach((q, idx) => {
+                const ans = userAnswers[idx];
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.textContent = idx + 1;
+                btn.onclick = () => {
+                    currentIndex = idx;
+                    renderQuestion();
+                };
+
+                let cls = 'h-8 rounded-lg text-xs font-bold transition border ';
+                if (idx === currentIndex) cls += 'ring-2 ring-emerald-600 ring-offset-1 ';
+
+                if (ans === null) {
+                    cls += 'bg-slate-100 text-slate-700 border-slate-200 hover:bg-slate-200';
+                } else if (ans === q.correctIndex) {
+                    cls += 'bg-emerald-500 text-white border-emerald-600';
+                } else {
+                    cls += 'bg-rose-500 text-white border-rose-600';
+                }
+                btn.className = cls;
+                grid.appendChild(btn);
+            });
+        }
+
+        function renderQuestion() {
+            const q = questions[currentIndex];
+            const ans = userAnswers[currentIndex];
+
+            document.getElementById('q-current-num').textContent = currentIndex + 1;
+            document.getElementById('q-section-tag').textContent = q.section;
+            document.getElementById('q-text').innerHTML = q.text;
+            document.getElementById('q-math-box').innerHTML = q.mathHtml;
+
+            const extraBox = document.getElementById('q-extra-box');
+            if (q.extraHtml) {
+                extraBox.innerHTML = q.extraHtml;
+                extraBox.classList.remove('hidden');
+            } else {
+                extraBox.innerHTML = '';
+                extraBox.classList.add('hidden');
+            }
+
+            const badge = document.getElementById('q-status-badge');
+            if (ans === null) {
+                badge.textContent = 'اختر الإجابة الصحيحة';
+                badge.className = 'text-xs font-bold text-emerald-200';
+            } else if (ans === q.correctIndex) {
+                badge.textContent = '✓ إجابة صحيحة';
+                badge.className = 'text-xs font-bold text-emerald-300';
+            } else {
+                badge.textContent = '✗ إجابة غير صحيحة';
+                badge.className = 'text-xs font-bold text-rose-300';
+            }
+
+            const letters = ['أ', 'ب', 'ج', 'د'];
+            const container = document.getElementById('options-container');
+            container.innerHTML = '';
+
+            q.renderedOptions.forEach((opt, idx) => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.disabled = ans !== null;
+
+                let stateClass = 'bg-white border-slate-200 text-slate-800 hover:bg-emerald-50/40';
+                let letterClass = 'bg-slate-100 text-slate-600 border-slate-200';
+
+                if (ans !== null) {
+                    if (idx === q.correctIndex) {
+                        stateClass = 'bg-emerald-50 border-emerald-500 text-emerald-950 ring-1 ring-emerald-500';
+                        letterClass = 'bg-emerald-600 text-white border-emerald-600';
+                    } else if (idx === ans && ans !== q.correctIndex) {
+                        stateClass = 'bg-rose-50 border-rose-500 text-rose-950 ring-1 ring-rose-500';
+                        letterClass = 'bg-rose-600 text-white border-rose-600';
+                    } else {
+                        stateClass = 'bg-slate-50 border-slate-200 text-slate-400 opacity-75';
+                        letterClass = 'bg-slate-200 text-slate-500 border-slate-200';
+                    }
+                }
+
+                btn.className = `option-btn w-full text-right p-4 rounded-2xl border-2 flex items-center gap-3 font-semibold text-sm sm:text-base ${stateClass}`;
+                btn.onclick = () => selectAnswer(idx);
+
+                btn.innerHTML = `
+                    <span class="w-8 h-8 rounded-xl border flex items-center justify-center font-extrabold text-sm shrink-0 ${letterClass}">
+                        ${letters[idx]}
+                    </span>
+                    <span class="flex-1 leading-relaxed overflow-x-auto">${opt.html}</span>
+                `;
+                container.appendChild(btn);
+            });
+
+            const expBox = document.getElementById('explanation-box');
+            if (ans !== null) {
+                const isRight = ans === q.correctIndex;
+                expBox.classList.remove('hidden');
+                expBox.className = `rounded-2xl p-4 sm:p-5 border-2 ${isRight ? 'bg-emerald-50 border-emerald-300' : 'bg-rose-50 border-rose-300'}`;
+                document.getElementById('exp-icon').className = `w-9 h-9 rounded-xl flex items-center justify-center text-lg font-bold shrink-0 ${isRight ? 'bg-emerald-600 text-white' : 'bg-rose-600 text-white'}`;
+                document.getElementById('exp-icon').textContent = isRight ? '✓' : '!';
+                document.getElementById('exp-title').className = `font-extrabold text-base sm:text-lg ${isRight ? 'text-emerald-800' : 'text-rose-800'}`;
+                document.getElementById('exp-title').textContent = isRight ? 'إجابة صحيحة! أحسنت 👏' : 'إجابة غير صحيحة — خطوات الحل:';
+                document.getElementById('exp-text').innerHTML = q.explanation;
+            } else {
+                expBox.classList.add('hidden');
+            }
+
+            document.getElementById('prev-btn').disabled = currentIndex === 0;
+            document.getElementById('next-btn').disabled = currentIndex === questions.length - 1;
+            renderNavigator();
+        }
+
+        function selectAnswer(idx) {
+            if (userAnswers[currentIndex] !== null) return;
+            userAnswers[currentIndex] = idx;
+            updateStats();
+            renderQuestion();
+        }
+
+        function updateStats() {
+            let correct = 0, wrong = 0, answered = 0;
+            userAnswers.forEach((ans, idx) => {
+                if (ans !== null) {
+                    answered++;
+                    if (ans === questions[idx].correctIndex) correct++;
+                    else wrong++;
+                }
+            });
+            document.getElementById('stat-correct').textContent = correct;
+            document.getElementById('stat-wrong').textContent = wrong;
+            document.getElementById('live-score').textContent = correct;
+            document.getElementById('progress-bar').style.width = `${Math.round((answered / questions.length) * 100)}%`;
+        }
+
+        function nextQuestion() {
+            if (currentIndex < questions.length - 1) {
+                currentIndex++;
+                renderQuestion();
+            }
+        }
+
+        function prevQuestion() {
+            if (currentIndex > 0) {
+                currentIndex--;
+                renderQuestion();
+            }
+        }
+
+        function finishQuiz() {
+            let correct = 0;
+            const answersArr = [];
+            questions.forEach((q, idx) => {
+                const ans = userAnswers[idx];
+                if (ans === q.correctIndex) {
+                    correct++;
+                    answersArr.push(`س${q.id}: صح`);
+                } else if (ans === null) {
+                    answersArr.push(`س${q.id}: لم يجب`);
+                } else {
+                    answersArr.push(`س${q.id}: خطأ (اختار ${q.renderedOptions[ans].plain})`);
+                }
+            });
+
+            const total = questions.length;
+            const wrong = total - correct;
+            const percent = Math.round((correct / total) * 100);
+
+            localStorage.setItem(`submitted_${QUIZ_ID}_${studentCode}`, "true");
+
+            submissionPayload = {
+                quizId: QUIZ_TITLE,
+                code: studentCode,
+                name: studentName,
+                score: correct,
+                total: total,
+                percent: `${percent}%`,
+                answers: answersArr
+            };
+
+            document.getElementById('quiz-screen').classList.add('hidden');
+            document.getElementById('shuffle-btn').classList.add('hidden');
+            document.getElementById('results-screen').classList.remove('hidden');
+
+            document.getElementById('result-student-line').textContent = `الطالب: ${studentName} | الكود: ${studentCode}`;
+            document.getElementById('final-percent').textContent = `${percent}%`;
+            document.getElementById('res-total').textContent = total;
+            document.getElementById('res-correct').textContent = correct;
+            document.getElementById('res-wrong').textContent = wrong;
+
+            const badge = document.getElementById('final-grade-badge');
+            const emoji = document.getElementById('result-emoji');
+            const sub = document.getElementById('result-subtitle');
+
+            if (percent >= 90) { badge.textContent = 'امتياز 🌟'; emoji.textContent = '🏆'; sub.textContent = 'أداء ممتاز جداً يا بطل!'; }
+            else if (percent >= 75) { badge.textContent = 'جيد جداً'; emoji.textContent = '🌟'; sub.textContent = 'مستوى رائع، راجع أخطاءك للوصول للدرجة النهائية.'; }
+            else if (percent >= 60) { badge.textContent = 'جيد'; emoji.textContent = '👍'; sub.textContent = 'مستوى جيد، راجع الحلول بعناية.'; }
+            else { badge.textContent = 'يحتاج مراجعة'; emoji.textContent = '💪'; sub.textContent = 'راجع شرح كل سؤال لتثبيت الأفكار الأساسية.'; }
+
+            setReviewFilter('all');
+            sendResultsToSheet();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        async function sendResultsToSheet() {
+            const box = document.getElementById('submit-status-box');
+            const text = document.getElementById('submit-status-text');
+            const retryBtn = document.getElementById('retry-submit-btn');
+            retryBtn.classList.add('hidden');
+
+            if (!SCRIPT_URL.trim()) {
+                box.className = 'rounded-2xl p-4 border-2 text-sm font-bold flex flex-col sm:flex-row items-center justify-center gap-3 bg-amber-50 border-amber-300 text-amber-900';
+                text.textContent = 'وضع التجربة: تم حفظ النتيجة محلياً على الجهاز (أضف رابط Google Sheets للإرسال الرسمي).';
+                return;
+            }
+
+            box.className = 'rounded-2xl p-4 border-2 text-sm font-bold flex flex-col sm:flex-row items-center justify-center gap-3 bg-slate-50 border-slate-300 text-slate-700';
+            text.textContent = '⏳ جاري إرسال إجاباتك للأستاذ...';
+
+            try {
+                await fetch(SCRIPT_URL, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify(submissionPayload)
+                });
+                box.className = 'rounded-2xl p-4 border-2 text-sm font-bold flex flex-col sm:flex-row items-center justify-center gap-3 bg-emerald-50 border-emerald-300 text-emerald-800';
+                text.textContent = '✅ تم إرسال النتيجة بنجاح إلى MR / Ahmed Hamada!';
+            } catch (err) {
+                box.className = 'rounded-2xl p-4 border-2 text-sm font-bold flex flex-col sm:flex-row items-center justify-center gap-3 bg-rose-50 border-rose-300 text-rose-800';
+                text.textContent = '⚠️ تعذر إرسال النتيجة، تأكد من الاتصال بالإنترنت.';
+                retryBtn.classList.remove('hidden');
+            }
+        }
+
+        function setReviewFilter(filter) {
+            currentReviewFilter = filter;
+            ['all', 'correct', 'wrong'].forEach(f => {
+                const b = document.getElementById(`flt-${f}`);
+                if (f === filter) {
+                    b.className = 'px-4 py-2 rounded-xl bg-slate-900 text-white text-xs sm:text-sm font-bold shadow transition';
+                } else if (f === 'correct') {
+                    b.className = 'px-4 py-2 rounded-xl bg-emerald-100 text-emerald-800 hover:bg-emerald-200 text-xs sm:text-sm font-bold transition';
+                } else if (f === 'wrong') {
+                    b.className = 'px-4 py-2 rounded-xl bg-rose-100 text-rose-800 hover:bg-rose-200 text-xs sm:text-sm font-bold transition';
+                } else {
+                    b.className = 'px-4 py-2 rounded-xl bg-slate-200 text-slate-800 hover:bg-slate-300 text-xs sm:text-sm font-bold transition';
+                }
+            });
+            buildReviewList();
+        }
+
+        function buildReviewList() {
+            const container = document.getElementById('review-list');
+            container.innerHTML = '';
+
+            questions.forEach((q, idx) => {
+                const ans = userAnswers[idx];
+                const isRight = ans === q.correctIndex;
+                if (currentReviewFilter === 'correct' && !isRight) return;
+                if (currentReviewFilter === 'wrong' && isRight) return;
+
+                const userText = ans !== null ? q.renderedOptions[ans].html : '<span class="text-slate-400">لم تتم الإجابة</span>';
+                const correctText = q.renderedOptions[q.correctIndex].html;
+
+                const div = document.createElement('div');
+                div.className = `bg-white rounded-2xl p-4 sm:p-5 border-2 shadow-sm space-y-3 ${isRight ? 'border-emerald-200' : 'border-rose-200'}`;
+                div.innerHTML = `
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-slate-100 text-slate-700">
+                            سؤال ${idx + 1} — ${q.section}
+                        </span>
+                        <span class="text-xs font-extrabold px-2.5 py-1 rounded-full ${isRight ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}">
+                            ${isRight ? '✓ صحيح' : '✗ خطأ'}
+                        </span>
+                    </div>
+                    <div class="font-bold text-slate-800 text-sm sm:text-base">${q.text}</div>
+                    <div class="bg-slate-50 rounded-xl p-3 text-center overflow-x-auto border border-slate-100">${q.mathHtml}</div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs sm:text-sm">
+                        <div class="p-2.5 rounded-xl ${isRight ? 'bg-emerald-50 text-emerald-900' : 'bg-rose-50 text-rose-900'}">
+                            <span class="font-bold">إجابتك: </span> ${userText}
+                        </div>
+                        <div class="p-2.5 rounded-xl bg-emerald-50 text-emerald-900">
+                            <span class="font-bold">الإجابة الصحيحة: </span> ${correctText}
+                        </div>
+                    </div>
+                    <div class="text-xs sm:text-sm text-slate-600 bg-slate-50 p-3 rounded-xl border border-slate-200/70">
+                        <span class="font-bold text-slate-800">الشرح: </span> ${q.explanation}
+                    </div>
+                `;
+                container.appendChild(div);
+            });
+
+            if (!container.innerHTML.trim()) {
+                container.innerHTML = `<div class="bg-white rounded-2xl p-6 text-center text-slate-500 font-bold border border-slate-200">لا توجد أسئلة مطابقة لهذا الفلتر.</div>`;
+            }
+        }
+    </script>
+</body>
+</html>
